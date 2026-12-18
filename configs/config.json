@@ -1,0 +1,7 @@
+{
+    "seed": 83,
+    "accuracy": 0.8125,
+    "baseline": ["minor"],
+    "v1": ["major"],
+    "v2": ["area", "major", "minor"]
+}

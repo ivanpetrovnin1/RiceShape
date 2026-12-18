@@ -1,0 +1,121 @@
+x-airflow-common: &airflow-common
+  image: rice-shape-airflow
+  pull_policy: never
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: 2
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-rice-shape-local}
+    MLFLOW_TRACKING_URI: http://mlflow-service:5000
+    GIT_COMMIT: ${GIT_COMMIT:-local}
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - airflow-logs:/opt/airflow/logs
+    - ./rice_shape:/project/rice_shape:ro
+    - ./configs:/project/configs:ro
+    - ./data:/project/data:ro
+    - ./eval:/project/eval:ro
+    - ./runtime/airflow:/project/runtime
+    - ./artifacts:/project/artifacts
+  depends_on:
+    airflow-init:
+      condition: service_completed_successfully
+    mlflow-service:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 12
+
+  mlflow-service:
+    build:
+      context: .
+      target: base
+    command: >-
+      mlflow server --host 0.0.0.0 --port 5000 --workers 1
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --serve-artifacts --artifacts-destination /mlflow/artifacts
+    ports:
+      - "127.0.0.1:5050:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      retries: 24
+
+  airflow-init:
+    <<: *airflow-common
+    build:
+      context: .
+      target: airflow
+    command: version
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_USERNAME:-airflow}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:-airflow}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "127.0.0.1:8085:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      retries: 10
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8974/health"]
+      interval: 15s
+      retries: 10
+
+  model-init:
+    <<: *airflow-common
+    command: python /opt/airflow/dags/rice_shape_dag.py --demo
+    depends_on:
+      airflow-scheduler:
+        condition: service_healthy
+
+  api:
+    image: rice-shape:compose
+    build:
+      context: .
+      target: base
+    command: uvicorn rice_shape.api:app --host 0.0.0.0 --port 8000
+    depends_on:
+      model-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./runtime/airflow/releases:/project/runtime/releases:ro
+    environment:
+      MODEL_VERSION: ${MODEL_VERSION:-v2}
+    ports:
+      - "127.0.0.1:8000:8000"
+    cpus: 1
+    mem_limit: 512m
+
+volumes:
+  postgres-data:
+  airflow-logs:
+  mlflow-data:

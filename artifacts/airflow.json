@@ -1,0 +1,35 @@
+[
+    {
+        "model": "v2",
+        "run": "manual__2026-12-18T10:25:03.200472+00:00",
+        "state": "success",
+        "tasks": {
+            "prepare": "success",
+            "evaluate": "success",
+            "validate": "success",
+            "publish": "success"
+        }
+    },
+    {
+        "model": "baseline",
+        "run": "manual__2026-12-18T10:25:56.914211+00:00",
+        "state": "failed",
+        "tasks": {
+            "prepare": "success",
+            "evaluate": "success",
+            "validate": "failed",
+            "publish": "upstream_failed"
+        }
+    },
+    {
+        "model": "v2",
+        "run": "manual__2026-12-18T10:26:23.531690+00:00",
+        "state": "success",
+        "tasks": {
+            "prepare": "success",
+            "evaluate": "success",
+            "validate": "success",
+            "publish": "success"
+        }
+    }
+]
