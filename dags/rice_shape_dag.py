@@ -30,6 +30,7 @@ with DAG(
 
 if __name__ == "__main__":
     import json
+    import os
     import sys
     from pathlib import Path
     from time import sleep
@@ -38,7 +39,8 @@ if __name__ == "__main__":
     from airflow.models import DagModel, DagRun
 
     def demo_run(index, name):
-        run_id = f"manual__demo_{index}_{name}"
+        commit = os.environ["GIT_COMMIT"]
+        run_id = f"manual__demo_{index}_{name}_{commit}"
         for _ in range(120):
             entry = DagModel.get_current(dag.dag_id)
             if entry and entry.is_active:

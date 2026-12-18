@@ -1,86 +1,144 @@
 # RiceShape
 
-## Постановка задачи
+Пользователь вводит площадь и длины осей контура зерна. RiceShape предварительно определяет сорт Cammeo или Osmancik и возвращает версию модели и ID запроса. Для окончательной сортировки нужна ручная проверка. Выбрал я вариант В.
 
-Задача – по форме зерна предсказывать сорт риса (Cammeo или Osmancik). Выбрал вариант В. Модель обучается локально на CPU.
+[Паспорт выпуска и разбор ошибок](project_passport.md) · [Результаты по примерам](artifacts/report.json) · [Airflow](artifacts/airflow.json) · [MLflow](artifacts/runs.json) · [Проверка отката](artifacts/smoke.json)
 
-### Формат входных и выходных данных
+## Запуск после клонирования
 
-На вход подаются площадь зерна `area` (целое число до 50000 пикселей) и длины большой и малой осей эллипса `major` и `minor` (до 400 пикселей). Все значения положительные, большая ось не может быть меньше малой. На выходе – название сорта, версия модели и идентификатор запроса.
-
-### Данные
-
-Данные были взяты из [UCI, Rice (Cammeo and Osmancik)](https://archive.ics.uci.edu/dataset/545/rice+cammeo+and+osmancik). Файл из архива были переименованы в [rice.arff](data/rice.arff). Скачивать его отдельно не нужно.
-
-Из 3810 зёрен для обучения были оставлены 3794. Для проверки было принято решение взять по 6 обычных и по 2 пограничных примера каждого сорта (длина от 182 до 190 пикселей). В [eval v1](eval/v1.jsonl) id – номер строки с данными, начиная с 1 после @DATA. По этим номерам зёрна исключаются из обучения. Ещё 4 примера были отобраны для проверки некорректного ввода.
-
-## Моделирование
-
-В качестве бейзлайна было принято решение взять логистическую регрессию по длине малой оси. Далее использовалась длина большой оси (v1), а потом добавлены ширина и площадь (v2).Перед обучением нормализированы признаки с помощью StandardScaler.
-
-### Метрики
-
-Основная метрика – Accuracy. Для предварительной сортировки с ручной проверкой допускаются до 3 ошибок на 16 зёрнах. Поэтому для выпуска требуется правильно определить сорт хотя бы для 13 из 16 зёрен и отклонить все 4 некорректных запроса. В Accuracy они не были включены.
-
-| Версия | Верно | Accuracy |
-| --- | ---: | ---: |
-| baseline | 10/16 | 0.625 |
-| v1 | 14/16 | 0.875 |
-| v2 | 14/16 | 0.875 |
-
-Добавление ширины и площади результат на этой выборке не изменили. Ошибки были разобраны в [паспорте](project_passport.md).
-
-## Структура проекта
-
-- [model.py](rice_shape/model.py) – проверка входа, получение признаков и модели.
-- [config.json](configs/config.json) – признаки, seed и порог выпуска.
-- [pipeline.py](rice_shape/pipeline.py) – подготовка данных, обучение, оценка и выпуск.
-- [rice_shape_dag.py](dags/rice_shape_dag.py) – запуск тех же шагов в Airflow.
-- [api.py](rice_shape/api.py) – FastAPI и запись запросов в журнал.
-- [tests](tests/test_project.py) – проверка сервиса и порога выпуска.
-
-В prepare разделены данные на train и eval, в evaluate обучается модель и сохраняются прогнозы в report.json. В validate проверяется качество. Если проверка прошла, publish сохраняет модель в runtime/releases и регистрирует её в MLflow. Сервис загружает модель при старте. Для каждого запуска создаётся отдельная папка в runtime.
-
-## Быстрый запуск
-
-Для запуска потребуется Docker Desktop. Ориентир – 8 ГБ ОЗУ. В корне проекта требуется выполнить следующую команду:
+Команды рассчитаны на PowerShell, Git, Docker Desktop с Linux-контейнерами и Docker Compose v2. Ориентир для полного стенда - 8 ГБ ОЗУ, а также Python 3.12. Данные уже в Git.
 
 ```powershell
+git clone https://github.com/ivanpetrovnin1/RiceShape.git
+Set-Location RiceShape
+$env:GIT_COMMIT = git rev-parse HEAD
+if (git status --porcelain) { $env:GIT_COMMIT += "-dirty" }
+$env:MODEL_VERSION = "v2"
 docker compose up -d --build
+docker compose ps -a
+python -m rice_shape.check --smoke v2
 ```
 
-После завершения команды можно будет открыть [RiceShape](http://127.0.0.1:8000). При первой сборке Docker скачает зависимости. После запуска контейнеров обучение займёт ещё несколько минут. Сначала можно смотреть Airflow и MLflow. API запустится после проверки моделей.
+Первая сборка и четыре запуска DAG занимают несколько минут. В каждом новом окне PowerShell повторите установку GIT_COMMIT из корня проекта перед командами Compose. Метка dirty означает незакоммиченные правки и не идентифицирует их содержимое. Настройки приведены в [.env.example](.env.example) - достаточно значений по умолчанию.
 
-| Где смотреть | Что проверить |
-| --- | --- |
-| [FastAPI](http://127.0.0.1:8000/docs) | POST /predict |
-| [Airflow](http://127.0.0.1:8085) | Логин и пароль `airflow`. В rice_shape → Grid видны v1 → baseline → v2 → v2. Красный validate у baseline ожидаем. |
-| [MLflow](http://127.0.0.1:5050) | Experiments -> RiceShape показывает метрики, Models -> RiceShape показывает выпущенные версии. |
+| Где проверить | Ожидаемый результат |
+|---|---|
+| [Airflow](http://127.0.0.1:8085) · логин и пароль airflow | DAG rice_shape в Grid. Успех v1, блокировка baseline, два успеха v2 |
+| [MLflow](http://127.0.0.1:5050) | Experiments -> RiceShape -> параметры, метрики, report.json и модель. Models -> RiceShape -> связанный Run ID |
+| [FastAPI](http://127.0.0.1:8000/docs) | После завершения model-init с кодом 0 доступен POST /predict |
 
-В [MLflow](http://127.0.0.1:5000) в Experiments -> RiceShape можно сравнить запуски, в Models -> RiceShape посмотреть версии и их run ID.
+Compose публикует MLflow на **5050**. Порт 5000 внутри сети контейнеров используется по адресу http://mlflow-service:5000. Отдельная локальная база Python описана ниже. Скриншоты [экспериментов](artifacts/mlflow_runs.png) и [реестра](artifacts/mlflow_registry.png) иллюстрируют интерфейс предыдущих запусков. Для сверки выпуска используйте идентификаторы из паспорта.
 
-![Сравнение baseline, v1 и v2 в MLflow](artifacts/mlflow_runs.png)
+## Как устроен выпуск
 
-![Версия модели RiceShape в Registry и связанный с ней запуск v2](artifacts/mlflow_registry.png)
+[Данные UCI](https://archive.ics.uci.edu/dataset/545/rice+cammeo+and+osmancik) сохранены в [rice.arff](data/rice.arff). [DAG](dags/rice_shape_dag.py) запускает [pipeline](rice_shape/pipeline.py) в отдельных процессах с общим идентификатором сборки.
 
-Когда `docker compose ps -a` показывает для model-init статус `Exited (0)`, все четыре запуска проверены.
-Остановка Docker — `docker compose down`.
+| Шаг | Что происходит | Результат |
+|---|---|---|
+| prepare | Исключает из 3 810 строк 16 зёрен по ID из eval, считая с 1 после @DATA | prepared.json с 3 794 обучающими строками и проверками |
+| evaluate | Обучает StandardScaler и LogisticRegression, проверяет прогнозы, записывает MLflow run | model.joblib и report.json с метриками, версиями и SHA-256 |
+| validate | Требует Accuracy ≥ 0,8125 и отклонения 4/4 ошибочных входов | При нарушении порога ненулевой код и блокировка publish |
+| publish | Повторяет проверку, сверяет хеш, регистрирует модель при включённом MLflow | Файл модели под именем SHA-256 и report.json в releases/имя_версии |
 
-### Airflow и MLflow в Docker Compose
+[Eval v1](eval/v1.jsonl) содержит 12 обычных и 4 пограничных примера (major от 182 до 190), по 8 зёрен каждого сорта. За точное совпадение даётся 1 балл. Четыре невалидных случая требуют 422 и не входят в Accuracy. Допустимы три ошибки из 16 при ручной перепроверке. [Конфигурация](configs/config.json) задаёт порог, признаки и seed 83.
 
-Для записи коммита в теги MLflow можно перед запуском задать `$env:GIT_COMMIT = git rev-parse HEAD`. По умолчанию ставится метка `local`.
+| Версия | Признаки | Верно | Accuracy | Допуск |
+|---|---|---:|---:|---|
+| baseline | minor | 10/16 | 62,5% | нет |
+| v1 | major | 14/16 | 87,5% | да |
+| v2 | area, major, minor | 14/16 | 87,5% | да |
 
-Аirflow-init создаёт таблицы в PostgreSQL и пользователя.  После запуска планировщика контейнер model-init по очереди запускает DAG через LocalExecutor и сохраняет статусы в `runtime/airflow/demo.json`. У каждого запуска постоянный идентификатор. Для дополнительных экспериментов требуется нажать Trigger DAG и выбрать параметр `model`.
+У v1 и v2 одинаковые ошибки. Малый специально подобранный набор проверяет регрессии, но не позволяет оценить качество на всей продукции. Поддерживаются только два сорта и масштаб измерений исходной выборки. Изображения сервис не принимает.
 
-Внутри сети Docker DAG обращается к `http://mlflow-service:5000`. У этого сервера своя история, отдельная от локальной базы на порту 5000. Результаты DAG лежат в `runtime/airflow/releases`. [API](http://127.0.0.1:8000/docs)
-в Compose загружает модель из этой папки при старте.
+В Compose результаты лежат в `runtime/airflow/dag<номер>/<модель>`, выпуски в `runtime/airflow/releases`, статусы в `runtime/airflow/demo.json`. Повторный запуск стенда для того же коммита использует существующие демозапуски. Для нового эксперимента выберите Trigger DAG -> model -> v2. Для нового коммита обновите GIT_COMMIT и повторите сборку. Номера Registry и ID новых запусков отличаются от архивных. API читает выбранный выпуск при старте и проверяет его хеш. После нового publish той же версии выполните `docker compose restart api`.
 
-Проверка через `dag.test()` тоже создаёт запуски MLflow и две версии v2. Для отката API и последующего возврата на v2 нужно выполнить
+## Проверка API
+
+```powershell
+$api = "http://127.0.0.1:8000"
+Invoke-RestMethod "$api/health"
+Invoke-RestMethod "$api/version"
+$body = '{"area":15600,"major":205,"minor":99}'
+Invoke-RestMethod "$api/predict" -Method Post -ContentType "application/json" -Body $body
+```
+
+GET /health возвращает `{"status":"ok"}`. GET /version возвращает version и sha256. Пример ответа POST /predict с новым request_id при каждом вызове (также в X-Request-ID):
+
+```json
+{"result":"Cammeo","version":"v2","request_id":"52275cd4cff94412a9810eeca986b4a0"}
+```
+
+Площадь area - целое число от 1 до 50 000 пикселей^2, оси в пикселях удовлетворяют 0 < minor ≤ major ≤ 400. [Схема](rice_shape/model.py) запрещает лишние поля, строки вместо чисел и бесконечности. Пустой запрос и нарушения схемы дают 422 без вызова модели, тело свыше 1024 байт даёт 413. Для POST с потоковой передачей без Content-Length предусмотрен 411.
+
+## Локальный запуск без Docker
+
+```powershell
+py -3.12 -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+& $py -m rice_shape.pipeline v2 --offline
+& $py -m rice_shape.pipeline v1 --offline
+& $py -m pytest -q tests/
+& $py -m rice_shape.pipeline baseline --offline
+$LASTEXITCODE
+```
+
+Для baseline ожидается `Quality gate failed` и код 1. В режиме --offline пропускаются MLflow и Registry. Результаты сохраняются в runtime, отдельно от стенда Airflow. Для локальной записи экспериментов уберите --offline. Из чистой копии без заданного GIT_COMMIT Python самостоятельно определяет коммит.
+
+```powershell
+& $py -m rice_shape.pipeline v1
+& $py -m rice_shape.pipeline v2
+& $py -m rice_shape.pipeline baseline
+& $py -m mlflow ui --backend-store-uri sqlite:///runtime/mlflow.db --port 5000
+```
+
+Откройте [локальный MLflow](http://127.0.0.1:5000). Для запуска API освободите порт 8000, остановив Compose, если он работает. В том же терминале после Ctrl+C выполните следующие команды.
+
+```powershell
+$env:MODEL_VERSION = "v2"
+& $py -m uvicorn rice_shape.api:app --host 127.0.0.1 --port 8000
+```
+
+[GitHub Actions](https://github.com/ivanpetrovnin1/RiceShape/actions) запускает [workflow](.github/workflows/ci.yml) при push и pull request. В задании check проверьте шаги установки, v2 --offline и pytest. Для воспроизведения CI локально достаточно установки зависимостей, v2 --offline и pytest. Без выпуска модели импорт API в тестах не пройдёт.
+
+## Мониторинг
+
+```powershell
+Get-Content runtime/logs/requests.jsonl -Tail 5
+python -m rice_shape.check --log runtime/logs/requests.jsonl
+python -m rice_shape.check --log artifacts/requests.jsonl
+```
+
+Первая сводка относится к текущему Compose, вторая к контрольному выпуску. При локальном запуске путь по умолчанию - runtime/requests.jsonl. P95 вычисляется по ближайшему рангу для всех запросов, среднее inference только для вызовов модели. Условия расследования и правила сбора меток описаны в [паспорте](project_passport.md). Доступ к сервисам ограничен localhost.
+
+<a id="rollback"></a>
+## Откат и возврат
+
+Если v2 деградировала, проверьте v1 на той же размеченной партии. При успешной проверке переключите только API. Команда smoke проверяет доступность, версию, идентификаторы, хеш выпуска Compose и все 20 случаев. При ошибке можно проверить логи.
 
 ```powershell
 $env:MODEL_VERSION = "v1"
 docker compose up -d --no-deps api
-# Проверь ответы API, затем вернуть v2
+python -m rice_shape.check --smoke v1
+```
+
+После исправления и повторной проверки v2 верните основной выпуск.
+
+```powershell
 $env:MODEL_VERSION = "v2"
 docker compose up -d --no-deps api
+python -m rice_shape.check --smoke v2
 ```
+
+## Диагностика
+
+| Симптом | Действие |
+|---|---|
+| Docker Engine недоступен | Запустить Docker Desktop и проверить docker info |
+| Compose требует GIT_COMMIT | В текущей консоли повторить установку переменной из раздела запуска |
+| API недоступен | Проверить `docker compose ps -a` и `docker compose logs --tail 80 model-init airflow-scheduler api` |
+| Красный validate | Для baseline это ожидаемо. Для v2 проверить accuracy, rejected и версии данных в report.json |
+| Ошибка хеша или нет report.json | Проверить MODEL_VERSION и успешный publish. Повторить DAG и пересоздать API |
+| Порт занят | Остановить другой локальный экземпляр приложения или стенда |
+
+Остановка докера - `docker compose down`. 

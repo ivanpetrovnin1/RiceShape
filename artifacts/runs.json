@@ -1,0 +1,286 @@
+[
+  {
+    "model": "v1",
+    "features": [
+      "major"
+    ],
+    "seed": 83,
+    "accuracy": 0.875,
+    "rejected": 4,
+    "matrix": [
+      [
+        6,
+        2
+      ],
+      [
+        0,
+        8
+      ]
+    ],
+    "cases": [
+      {
+        "id": 204,
+        "category": "border",
+        "input": {
+          "area": 11513,
+          "major": 189.7222137451172,
+          "minor": 77.68550872802734
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 724,
+        "category": "border",
+        "input": {
+          "area": 12975,
+          "major": 189.81834411621094,
+          "minor": 87.655029296875
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      }
+    ],
+    "python": "3.12.9",
+    "packages": {
+      "scikit-learn": "1.5.2",
+      "numpy": "1.26.4",
+      "scipy": "1.14.1",
+      "joblib": "1.4.2",
+      "pydantic": "2.9.2"
+    },
+    "commit": "167e9ae51d9721928f503297bff81b7c366f8e13",
+    "data_sha": "d8eb3979bd34267ed8fec883c8efcdd231101d178c7992ab9d2023814979691d",
+    "eval_sha": "9b7677dfa0180d6cd24c390b6f70429eb3ed9cb19c47c0b0e736d038d46e3f2f",
+    "sha256": "1de028add2b78a76bc2f3fa4d739b680fc5ea92f6d2655efeef7f192f02fc133",
+    "threshold": 0.8125,
+    "run_id": "9f9817e36198446abcffe1e6639ae840",
+    "experiment_id": "1",
+    "registry": "1"
+  },
+  {
+    "model": "baseline",
+    "features": [
+      "minor"
+    ],
+    "seed": 83,
+    "accuracy": 0.625,
+    "rejected": 4,
+    "matrix": [
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        8
+      ]
+    ],
+    "cases": [
+      {
+        "id": 985,
+        "category": "normal",
+        "input": {
+          "area": 13623,
+          "major": 211.73048400878906,
+          "minor": 82.92393493652344
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 187,
+        "category": "normal",
+        "input": {
+          "area": 13487,
+          "major": 197.11965942382812,
+          "minor": 87.78462219238281
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 271,
+        "category": "normal",
+        "input": {
+          "area": 14421,
+          "major": 213.88568115234375,
+          "minor": 86.8762435913086
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 807,
+        "category": "normal",
+        "input": {
+          "area": 12711,
+          "major": 196.36380004882812,
+          "minor": 83.78096008300781
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 204,
+        "category": "border",
+        "input": {
+          "area": 11513,
+          "major": 189.7222137451172,
+          "minor": 77.68550872802734
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 724,
+        "category": "border",
+        "input": {
+          "area": 12975,
+          "major": 189.81834411621094,
+          "minor": 87.655029296875
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      }
+    ],
+    "python": "3.12.9",
+    "packages": {
+      "scikit-learn": "1.5.2",
+      "numpy": "1.26.4",
+      "scipy": "1.14.1",
+      "joblib": "1.4.2",
+      "pydantic": "2.9.2"
+    },
+    "commit": "167e9ae51d9721928f503297bff81b7c366f8e13",
+    "data_sha": "d8eb3979bd34267ed8fec883c8efcdd231101d178c7992ab9d2023814979691d",
+    "eval_sha": "9b7677dfa0180d6cd24c390b6f70429eb3ed9cb19c47c0b0e736d038d46e3f2f",
+    "sha256": "9f9d34569d210eca43d607a97b36184ee8fe43411d0ef16ed60578cd7e965aa5",
+    "threshold": 0.8125,
+    "run_id": "a37a737a92cb4af5943d2f46c4f09a7e",
+    "experiment_id": "1",
+    "registry": null
+  },
+  {
+    "model": "v2",
+    "features": [
+      "area",
+      "major",
+      "minor"
+    ],
+    "seed": 83,
+    "accuracy": 0.875,
+    "rejected": 4,
+    "matrix": [
+      [
+        6,
+        2
+      ],
+      [
+        0,
+        8
+      ]
+    ],
+    "cases": [
+      {
+        "id": 204,
+        "category": "border",
+        "input": {
+          "area": 11513,
+          "major": 189.7222137451172,
+          "minor": 77.68550872802734
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 724,
+        "category": "border",
+        "input": {
+          "area": 12975,
+          "major": 189.81834411621094,
+          "minor": 87.655029296875
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      }
+    ],
+    "python": "3.12.9",
+    "packages": {
+      "scikit-learn": "1.5.2",
+      "numpy": "1.26.4",
+      "scipy": "1.14.1",
+      "joblib": "1.4.2",
+      "pydantic": "2.9.2"
+    },
+    "commit": "167e9ae51d9721928f503297bff81b7c366f8e13",
+    "data_sha": "d8eb3979bd34267ed8fec883c8efcdd231101d178c7992ab9d2023814979691d",
+    "eval_sha": "9b7677dfa0180d6cd24c390b6f70429eb3ed9cb19c47c0b0e736d038d46e3f2f",
+    "sha256": "62dbed1a0a63dbac91cec177245e6166da98411fe5f897b0661d91c03d7e9f39",
+    "threshold": 0.8125,
+    "run_id": "1ae6a842d9f1432089861ccb5245fcd7",
+    "experiment_id": "1",
+    "registry": "2"
+  },
+  {
+    "model": "v2",
+    "features": [
+      "area",
+      "major",
+      "minor"
+    ],
+    "seed": 83,
+    "accuracy": 0.875,
+    "rejected": 4,
+    "matrix": [
+      [
+        6,
+        2
+      ],
+      [
+        0,
+        8
+      ]
+    ],
+    "cases": [
+      {
+        "id": 204,
+        "category": "border",
+        "input": {
+          "area": 11513,
+          "major": 189.7222137451172,
+          "minor": 77.68550872802734
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      },
+      {
+        "id": 724,
+        "category": "border",
+        "input": {
+          "area": 12975,
+          "major": 189.81834411621094,
+          "minor": 87.655029296875
+        },
+        "expected": "Cammeo",
+        "result": "Osmancik"
+      }
+    ],
+    "python": "3.12.9",
+    "packages": {
+      "scikit-learn": "1.5.2",
+      "numpy": "1.26.4",
+      "scipy": "1.14.1",
+      "joblib": "1.4.2",
+      "pydantic": "2.9.2"
+    },
+    "commit": "167e9ae51d9721928f503297bff81b7c366f8e13",
+    "data_sha": "d8eb3979bd34267ed8fec883c8efcdd231101d178c7992ab9d2023814979691d",
+    "eval_sha": "9b7677dfa0180d6cd24c390b6f70429eb3ed9cb19c47c0b0e736d038d46e3f2f",
+    "sha256": "62dbed1a0a63dbac91cec177245e6166da98411fe5f897b0661d91c03d7e9f39",
+    "threshold": 0.8125,
+    "run_id": "f1fbf032e06043acbcd43e61fc064324",
+    "experiment_id": "1",
+    "registry": "3"
+  }
+]

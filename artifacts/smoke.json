@@ -1,0 +1,35 @@
+[
+  {
+    "version": "v2",
+    "sha256": "62dbed1a0a63dbac91cec177245e6166da98411fe5f897b0661d91c03d7e9f39",
+    "health": "ok",
+    "accuracy": 0.875,
+    "errors": [
+      204,
+      724
+    ],
+    "rejected": 4
+  },
+  {
+    "version": "v1",
+    "sha256": "1de028add2b78a76bc2f3fa4d739b680fc5ea92f6d2655efeef7f192f02fc133",
+    "health": "ok",
+    "accuracy": 0.875,
+    "errors": [
+      204,
+      724
+    ],
+    "rejected": 4
+  },
+  {
+    "version": "v2",
+    "sha256": "62dbed1a0a63dbac91cec177245e6166da98411fe5f897b0661d91c03d7e9f39",
+    "health": "ok",
+    "accuracy": 0.875,
+    "errors": [
+      204,
+      724
+    ],
+    "rejected": 4
+  }
+]

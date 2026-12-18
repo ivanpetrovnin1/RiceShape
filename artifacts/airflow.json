@@ -1,7 +1,7 @@
 [
     {
-        "model": "v2",
-        "run": "manual__2026-12-18T10:25:03.200472+00:00",
+        "model": "v1",
+        "run": "manual__demo_1_v1",
         "state": "success",
         "tasks": {
             "prepare": "success",
@@ -12,24 +12,35 @@
     },
     {
         "model": "baseline",
-        "run": "manual__2026-12-18T10:25:56.914211+00:00",
+        "run": "manual__demo_2_baseline",
         "state": "failed",
         "tasks": {
-            "prepare": "success",
             "evaluate": "success",
+            "prepare": "success",
             "validate": "failed",
             "publish": "upstream_failed"
         }
     },
     {
         "model": "v2",
-        "run": "manual__2026-12-18T10:26:23.531690+00:00",
+        "run": "manual__demo_3_v2",
         "state": "success",
         "tasks": {
+            "validate": "success",
             "prepare": "success",
             "evaluate": "success",
-            "validate": "success",
             "publish": "success"
+        }
+    },
+    {
+        "model": "v2",
+        "run": "manual__demo_4_v2",
+        "state": "success",
+        "tasks": {
+            "evaluate": "success",
+            "validate": "success",
+            "publish": "success",
+            "prepare": "success"
         }
     }
 ]

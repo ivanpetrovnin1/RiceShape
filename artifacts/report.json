@@ -1,0 +1,254 @@
+{
+    "model": "v2",
+    "features": [
+        "area",
+        "major",
+        "minor"
+    ],
+    "seed": 83,
+    "accuracy": 0.875,
+    "rejected": 4,
+    "matrix": [
+        [
+            6,
+            2
+        ],
+        [
+            0,
+            8
+        ]
+    ],
+    "cases": [
+        {
+            "id": 1064,
+            "category": "normal",
+            "input": {
+                "area": 15600,
+                "major": 205.2755126953125,
+                "minor": 99.05281066894531
+            },
+            "expected": "Cammeo",
+            "result": "Cammeo"
+        },
+        {
+            "id": 985,
+            "category": "normal",
+            "input": {
+                "area": 13623,
+                "major": 211.73048400878906,
+                "minor": 82.92393493652344
+            },
+            "expected": "Cammeo",
+            "result": "Cammeo"
+        },
+        {
+            "id": 187,
+            "category": "normal",
+            "input": {
+                "area": 13487,
+                "major": 197.11965942382812,
+                "minor": 87.78462219238281
+            },
+            "expected": "Cammeo",
+            "result": "Cammeo"
+        },
+        {
+            "id": 271,
+            "category": "normal",
+            "input": {
+                "area": 14421,
+                "major": 213.88568115234375,
+                "minor": 86.8762435913086
+            },
+            "expected": "Cammeo",
+            "result": "Cammeo"
+        },
+        {
+            "id": 807,
+            "category": "normal",
+            "input": {
+                "area": 12711,
+                "major": 196.36380004882812,
+                "minor": 83.78096008300781
+            },
+            "expected": "Cammeo",
+            "result": "Cammeo"
+        },
+        {
+            "id": 71,
+            "category": "normal",
+            "input": {
+                "area": 16490,
+                "major": 212.01075744628906,
+                "minor": 101.68000793457031
+            },
+            "expected": "Cammeo",
+            "result": "Cammeo"
+        },
+        {
+            "id": 204,
+            "category": "border",
+            "input": {
+                "area": 11513,
+                "major": 189.7222137451172,
+                "minor": 77.68550872802734
+            },
+            "expected": "Cammeo",
+            "result": "Osmancik"
+        },
+        {
+            "id": 724,
+            "category": "border",
+            "input": {
+                "area": 12975,
+                "major": 189.81834411621094,
+                "minor": 87.655029296875
+            },
+            "expected": "Cammeo",
+            "result": "Osmancik"
+        },
+        {
+            "id": 2105,
+            "category": "normal",
+            "input": {
+                "area": 10567,
+                "major": 161.4571533203125,
+                "minor": 83.76702117919922
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 2071,
+            "category": "normal",
+            "input": {
+                "area": 10327,
+                "major": 166.0811309814453,
+                "minor": 79.95890045166016
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 2397,
+            "category": "normal",
+            "input": {
+                "area": 11247,
+                "major": 173.84548950195312,
+                "minor": 82.95931243896484
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 1842,
+            "category": "normal",
+            "input": {
+                "area": 11546,
+                "major": 175.65869140625,
+                "minor": 84.90682220458984
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 3656,
+            "category": "normal",
+            "input": {
+                "area": 9424,
+                "major": 154.5109405517578,
+                "minor": 79.71231842041016
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 1774,
+            "category": "normal",
+            "input": {
+                "area": 9903,
+                "major": 163.00584411621094,
+                "minor": 79.13223266601562
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 2783,
+            "category": "border",
+            "input": {
+                "area": 12407,
+                "major": 187.73658752441406,
+                "minor": 85.86541748046875
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": 2035,
+            "category": "border",
+            "input": {
+                "area": 12261,
+                "major": 183.63693237304688,
+                "minor": 86.09529876708984
+            },
+            "expected": "Osmancik",
+            "result": "Osmancik"
+        },
+        {
+            "id": "bad0",
+            "category": "invalid",
+            "input": {},
+            "expected": 422,
+            "result": 422
+        },
+        {
+            "id": "bad1",
+            "category": "invalid",
+            "input": {
+                "area": -1,
+                "major": 180,
+                "minor": 80
+            },
+            "expected": 422,
+            "result": 422
+        },
+        {
+            "id": "bad2",
+            "category": "invalid",
+            "input": {
+                "area": 12000,
+                "major": 80,
+                "minor": 180
+            },
+            "expected": 422,
+            "result": 422
+        },
+        {
+            "id": "bad3",
+            "category": "invalid",
+            "input": {
+                "area": "NaN",
+                "major": 180,
+                "minor": 80
+            },
+            "expected": 422,
+            "result": 422
+        }
+    ],
+    "python": "3.12.9",
+    "packages": {
+        "scikit-learn": "1.5.2",
+        "numpy": "1.26.4",
+        "scipy": "1.14.1",
+        "joblib": "1.4.2",
+        "pydantic": "2.9.2"
+    },
+    "commit": "167e9ae51d9721928f503297bff81b7c366f8e13",
+    "data_sha": "d8eb3979bd34267ed8fec883c8efcdd231101d178c7992ab9d2023814979691d",
+    "eval_sha": "9b7677dfa0180d6cd24c390b6f70429eb3ed9cb19c47c0b0e736d038d46e3f2f",
+    "sha256": "62dbed1a0a63dbac91cec177245e6166da98411fe5f897b0661d91c03d7e9f39",
+    "threshold": 0.8125,
+    "run_id": "f1fbf032e06043acbcd43e61fc064324",
+    "registry": "3"
+}

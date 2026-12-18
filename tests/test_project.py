@@ -33,3 +33,16 @@ def test_quality_gate():
     validate({"accuracy": 13 / 16, "rejected": 4})
     with pytest.raises(ValueError):
         validate({"accuracy": 12 / 16, "rejected": 4})
+    with pytest.raises(ValueError):
+        validate({"accuracy": 1.0, "rejected": 3})
+
+
+def test_log_summary():
+    from rice_shape.check import summary
+
+    log = (
+        '{"status":200,"duration_ms":3,"inference_ms":1}\n'
+        '{"status":422,"duration_ms":5,"inference_ms":null}\n'
+    )
+    assert summary(log.splitlines()) == dict(requests=2, statuses={200: 1, 422: 1},
+                                            p95_ms=5, mean_inference_ms=1)

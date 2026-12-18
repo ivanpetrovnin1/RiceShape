@@ -9,7 +9,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-rice-shape-local}
     MLFLOW_TRACKING_URI: http://mlflow-service:5000
-    GIT_COMMIT: ${GIT_COMMIT:-local}
+    GIT_COMMIT: ${GIT_COMMIT:?Set GIT_COMMIT with git rev-parse HEAD}
   volumes:
     - ./dags:/opt/airflow/dags:ro
     - airflow-logs:/opt/airflow/logs
@@ -108,8 +108,10 @@ services:
         condition: service_completed_successfully
     volumes:
       - ./runtime/airflow/releases:/project/runtime/releases:ro
+      - ./runtime/logs:/project/logs
     environment:
       MODEL_VERSION: ${MODEL_VERSION:-v2}
+      LOG_FILE: /project/logs/requests.jsonl
     ports:
       - "127.0.0.1:8000:8000"
     cpus: 1
