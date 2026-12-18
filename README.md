@@ -27,7 +27,7 @@ python -m rice_shape.check --smoke v2
 | [MLflow](http://127.0.0.1:5050) | Experiments -> RiceShape -> параметры, метрики, report.json и модель. Models -> RiceShape -> связанный Run ID |
 | [FastAPI](http://127.0.0.1:8000/docs) | После завершения model-init с кодом 0 доступен POST /predict |
 
-Compose публикует MLflow на **5050**. Порт 5000 внутри сети контейнеров используется по адресу http://mlflow-service:5000. Отдельная локальная база Python описана ниже. Скриншоты [экспериментов](artifacts/mlflow_runs.png) и [реестра](artifacts/mlflow_registry.png) иллюстрируют интерфейс предыдущих запусков. Для сверки выпуска используйте идентификаторы из паспорта.
+Compose публикует MLflow на **5050**. Порт 5000 внутри сети контейнеров используется по адресу http://mlflow-service:5000. Отдельная локальная база Python описана ниже.
 
 ## Как устроен выпуск
 
